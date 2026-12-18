@@ -36,3 +36,16 @@ The other tests cover a changed runtime setting, a database schema conflict, an 
 Implement and test the target-specific publisher adapter first. Then connect the [release](examples/workflows/release.yml) and [rollback](examples/workflows/rollback.yml) templates to a test environment using the [publisher adapter contract](examples/workflows/README.md). Record the tested API and web ZIP hashes, promote the archived pair, and compare the deployment evidence for both components with those hashes. Check the API and website after promotion. For the rollback rehearsal, select the earlier retained pair and verify its identity, application health and preserved settings again.
 
 Retaining older packages costs storage, and a database change can make an earlier release incompatible. Keep compatibility evidence alongside each retained pair and rehearse recovery before relying on it. [Operations guide](docs/OPERATIONS.md) · [Build the model from scratch](docs/BUILD-YOUR-OWN.md) · [Extended rollback reference](reference/package-rollback/README.md)
+
+## Jira change tracking through production promotion
+
+A staff member reported that the portal chatbot used different colors from the rest of the site and kept white panels in dark mode. The team used one Jira issue to connect the visible defect to the reviewed change, the tested web package and the production result.
+
+| Stage | Evidence recorded |
+| --- | --- |
+| Define the fix | The issue described the mismatch. The team compared the same panel before and after the change on desktop, on mobile and in dark mode. |
+| Review the change | The branch carried the issue key. The linked pull request replaced chatbot-specific colors with shared theme styles and added a browser test that switched themes while the panel was open. |
+| Promote the tested build | After CI passed, the team verified the entry page and 29 JavaScript and CSS files in nonproduction. The release promoted that same web package, and its files matched across all three production hostnames. |
+| Close the ticket | A signed-in administrator opened the chatbot from the corner button and reopened it from header Help. The team recorded the release link and verification result in Jira before moving the issue to **Done**. |
+
+The file comparison established which build reached production. The signed-in check established that staff could reach the changed feature. This example exercised web promotion; the eight local tests above separately demonstrate the package-pair and rollback logic.
